@@ -11,12 +11,7 @@
 [Tell me where you started: your own repo carried forward from W14, the W15
 template, or a hybrid?]
 
-> **Example:** *"I started from my own W14 repo and pulled MapManager.cs and
-> ExplorationUI.cs from the W15 template. My existing GameContext, models,
-> and migrations carried forward unchanged."*
->
-> **Or:** *"I started from a fresh clone of the W15 template because my own
-> code stopped working after W13 and I couldn't recover it."*
+>Honestly - I started from the week 15 template. I originally wanted to rush and build up my repository but there was no way - I kept breaking stuff. This was a last minute shift. I tried to keep it hybrid where possible but there was really only one element I was able to bring in from my own code.(literally just the dragon monster - kinda bummed.) 
 
 ---
 
@@ -26,29 +21,20 @@ template, or a hybrid?]
 sentence on what it does.]
 
 > **Example:**
-> - `AdminService.MostDangerousRoom()` — LINQ `GroupBy` on `Monster.CurrentRoomId`
->   summing Health to find the riskiest area. Wired into the admin menu.
-> - New `Orc : Monster` subclass with a `Strength` stat. New migration
->   `AddOrcMonster`, plus one seed row added to `SeedFinalWorld.sql`.
-> - Added a `Shop` container in Town Square that exchanges items for gold.
->   New `Shop : Container` subclass, `Player.Gold` field, two new migrations.
-
+> Dragon.cs
+>I wanted to bring in at least one thing from my origional repository. includs two attack types. 
 ---
 
 ## 3. What I Used From the Template / AI / Other Sources
 
 [Honest list. Using template code or AI assistance with attribution is fine.
 Pretending you wrote something you didn't is not.]
+> I referenced other Admin Services methods to create my linq queries. I understand what to do - but my problem is I forget the syntax. When I get stuck from there after trying to resolve any issues is ask ai what's wrong with my code. I want to be able to understand what I did wrong. Its normally something annoying like a typo or a missing bracket. 
 
-> **Example:**
-> - `MapManager.cs`, `ExplorationUI.cs`: used as-is from the W15 template.
-> - `GameEngine.HandleChest`: copied from the W15 template, then modified
->   to add a "magical inspect" option for cursed chests.
-> - `AdminService.MonsterCensus`: my own code, but the `GroupBy` pattern is
->   based on the W12 in-class `ListItems` example.
-> - GitHub Copilot helped me draft the regex in `Shop.ParseTradeCommand`.
->   I rewrote ~half of it after testing.
+> Help with the migrations. I kept running into issues when following the sample code so I was going back and fourth a couple times with it. 
+>When I was setting up my dragon monster I was struggling to update my database. I had AI help with that as well. 
 
+> Overall, the template was heavily used for this particular assignment. I like going over everyhting and trying to understand what's going on to see where/ if I'm able to make any sort of changes based on requiremetns. 
 ---
 
 ## 4. Reflection on This Project (one paragraph)
@@ -57,12 +43,11 @@ Pretending you wrote something you didn't is not.]
 build NEXT on top of it if you had another week? Save the broader
 semester reflection for Section 5.]
 
-> **Example:** *"The hardest part was figuring out why my Shop migration
-> kept breaking — I'd forgotten to add the discriminator value in
-> GameContext, so EF Core kept generating an empty migration. Took me an
-> hour with the migration script generator to spot it. If I had another
-> week I'd add a quest log, because I think the data model would be a fun
-> exercise (Quest entity + Player→Quest many-to-many + a goal-state checker)."*
+>I feel like I kept running into migration issues. Those would be resolved after a couple attempts. What really stumpped me is when my character died, I got stuck in game- I kept reloading the last instance, and for whatever reason the restore dotnet code to restore wasn't working. AI and myself were both confused at this point. 
+
+>I'm kinda dissapointed in myself for running out of time here. One of the things I had in mind was to actually have it be able to let the user select a character/ class to run. (attempting the save data part.) I think for fun I may come back and apply the changes I wanted to do. 
+
+>I should include that while I was paying attention in class I felt like I was missing pieces bc I didn't complete w10-14 assignments. I took me a second to really try and understand what I was working with within this repository. 
 
 ---
 
@@ -74,34 +59,28 @@ rather hear "week X was painful because Y" than diplomatic non-answers.
 Concrete > polite.
 
 **What did you learn that genuinely stuck with you?**
-[One specific concept or skill — be concrete. "TPH" is fine; "`OfType<T>()`
-finally clicked when I had to filter loot drops" is better.]
+[Understanding how to refactor code. Make a working version and be able to pick it apart and make it better or include new stuff.]
 
 **What did you like about the course?**
-[Pacing, projects, format, in-class examples, READMEs, anything.]
+[I was a big fan of the templates. They visually helped me understand the way my solution explorer should be structured. ]
 
 **What didn't work for you?**
-[What was confusing, slow, repetitive, or disconnected from the rest of
-the work? Be specific so I can actually fix it.]
+[I need to sit down with the code. Read it, play with it, pick it apart. In order to understand it. The way I learn often is a lot like what happens if I do "xyz". The hardes part about the class is the lecture part - I think I need to be hands on and rip things apart before diving deeper into the lessons. (almost like a pre-lab) ]
 
 **What surprised you?**
-[Something you expected to be easy but wasn't, or vice versa. Or a moment
-where a concept clicked unexpectedly.]
+[I think the way you can visually make things look surprised me. (spectre console). I think I really enjoy changing the way things look and be presented really peaked my interest.]
 
 **What was the hardest part of the semester (not just this project)?**
-[A particular week, concept, debugging session, or assignment. Why?]
+[I think the class has a really good structure. The problem is - if you get behind one week it just compiles. ]
 
 **What would you ADD to next year's version?**
-[A topic, a tool, more practice on something, a guest speaker, anything.]
+[I think the class is structured extremly well. I wouldn't really add anything. ]
 
 **What would you REMOVE or shorten?**
-[Anything that felt like filler, redundant, or off-topic from your
-perspective. Honest answers help — I literally rewrite the rubric and
-materials each year based on this section.]
+[Nothing, very well structured.]
 
 **Anything else?**
-[Open-ended. Wins, frustrations, advice you'd give future students,
-requests, or just a sentence about your overall experience.]
+[Don't give up. There is so much information/resources available even if you're falling behind. Don't let yourself stay behind. ]
 
 ---
 
