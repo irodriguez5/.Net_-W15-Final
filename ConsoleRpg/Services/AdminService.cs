@@ -207,6 +207,118 @@ public class AdminService
         return ServiceResult.Ok($"Listed {rooms.Count} rooms.");
     }
 
+
+    // ==================================================================
+    // B TIER - Addition #1: Inventory Audit
+    // ==================================================================
+
+    /// <summary>
+    /// lists every item in the game grouped by what kind of container it's in
+    /// (Inventory, Chest, MonsterLoot, Room floor). 
+    /// Uses GroupBy and join through Item.Container 
+    /// </summary>
+    public ServiceResult InventoryAudit()
+    {
+        var items = _context.Items
+            .Include(i => i.Container)
+            .ToList();
+
+        if (!items.Any())
+            return ServiceResult.Ok("No items found.");
+
+        // grouping by container type
+        var groups = items
+           .GroupBy(i => i.Container?.ContainerType ?? "Unplaced")
+           .OrderBy(g => g.Key)
+           .ToList();
+
+        foreach (var group in groups)
+        {
+            AnsiConsole.WriteLine();
+            AnsiConsole.MarkupLine($"[yellow bold]{Markup.Escape(group.Key)}[/] ({group.Count()} item(s)):");
+
+            var table = new Table()
+                .Border(TableBorder.Rounded)
+                .AddColumn("[yellow]Item Name[/]")
+                .AddColumn("[yellow]Container Description[/]")
+                .AddColumn("[yellow]Location Details[/]")
+                .AddColumn("[yellow]Item Type[/]");
+
+            foreach (var item in group.OrderBy(i => i.Name))
+            {
+                table.AddRow(
+                    Markup.Escape(item.Name),
+                    Markup.Escape(item.Container?.Description ?? "(no container)"),
+                    item.Container?.ContainerType switch
+                    {
+                        "Room" => $"on the floor of {Markup.Escape(((Room)item.Container).Name)}",
+                        "Chest" => $"inside chest \"{Markup.Escape(((Chest)item.Container).Description)}\"",// not sure if i have item container descriptions??? 
+                        "Inventory" => "in a player's backpack",
+                        "Equipment" => "equipped by a player",
+                        "MonsterLoot" => "on a monster's corpse",
+                        _ => "(unknown)"
+                    },
+                    Markup.Escape(item.ItemType));
+            }
+
+            AnsiConsole.Write(table);
+        }
+
+        return ServiceResult.Ok($"Inventory audit complete. {items.Count} item(s) found in {groups.Count} container type(s).");
+
+    }
+    // ==================================================================
+    // B TIER - Addition #2: Locked Treasures 
+    // ==================================================================
+
+    /// <summary>
+    /// list every locked chest OR locked door that theplayer cannot currently open (i.e. the player
+    /// doesn't have the required key). Use where with a subquery. 
+    /// </summary>
+    public ServiceResult LockedTreasures()
+    {
+        //Figure out what the player has in their inventory
+        var player = _context Players
+            .Include(player => player.Inventory!).ThenInclude(inv => inv.Items)
+            .FirstOrDefault();
+
+        //players keychain
+        var playerKeys = player?.Inventory?.Items
+            .ofType<KeyItem>()
+            .Select(K => K.KeyID)
+            .ToHashSet() ?? new HashSet<string?>();
+
+        //checks if player has any lock picks
+
+        bool haslockPick = playerKeys.Contains(null);
+
+        var lockedChests = _context.Containers
+            .OfType<Chest>()
+            .Include(c=> c.LocationRoom)
+            .Include(c=> c.LocationRoom)
+            .Include(c => c.IsLocked)
+            .ToList()
+            .Where(c =>
+            {
+                //player has required key
+                if (c.RequiredKeyId != null && playerKeys.Contains(c.RequiredKeyId))
+                    return false;
+                //no specific key is needed and player has lock pick
+                if (c.RequiredKeyId == null && c.IsLocked && haslockPick)
+                    return false;
+                //chest is locked and player can't open it
+                return c.IsLocked;
+            })
+            .ToList();
+
+
+
+        //
+    }
+
+
+
+
     // ==================================================================
     // A TIER
     // ==================================================================
@@ -348,3 +460,4 @@ public class AdminService
         return ServiceResult.Ok($"{groups.Count} monster type(s) found.");
     }
 }
+    

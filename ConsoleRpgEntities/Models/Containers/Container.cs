@@ -35,6 +35,7 @@ public abstract class Container : IItemContainer
     /// Each Item has exactly one Container (Item.ContainerId is its single FK).
     /// </summary>
     public virtual ICollection<Item> Items { get; set; } = new List<Item>();
+    public string? Description { get; set; }
 
     /// <summary>
     /// Adds an item to this container and updates the item's ContainerId.
