@@ -28,7 +28,9 @@ namespace ConsoleRpgEntities.Helpers
         public static void ConfigureDbContextOptions(DbContextOptionsBuilder optionsBuilder, string connectionString)
         {
             optionsBuilder.UseSqlServer(connectionString)
-                .UseLazyLoadingProxies();
+                .UseLazyLoadingProxies()
+                .ConfigureWarnings(w => w.Ignore(
+                    Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
         }
     }
 }

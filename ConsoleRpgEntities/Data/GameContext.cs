@@ -59,7 +59,8 @@ public class GameContext : DbContext
             .HasDiscriminator<string>(m => m.MonsterType)
             .HasValue<Goblin>("Goblin")
             .HasValue<Wolf>("Wolf")
-            .HasValue<Skeleton>("Skeleton");
+            .HasValue<Skeleton>("Skeleton")
+            .HasValue<Dragon>("Dragon");
 
         // ============================================
         // TPH: Ability hierarchy (from Week 10)

@@ -277,45 +277,104 @@ public class AdminService
     /// </summary>
     public ServiceResult LockedTreasures()
     {
-        //Figure out what the player has in their inventory
-        var player = _context Players
-            .Include(player => player.Inventory!).ThenInclude(inv => inv.Items)
+        // Load a player with their inventory items
+        var player = _context.Players
+            .Include(p => p.Inventory!).ThenInclude(i => i.Items)
             .FirstOrDefault();
 
-        //players keychain
+        // Player keys (KeyId is nullable; null represents a lockpick)
         var playerKeys = player?.Inventory?.Items
-            .ofType<KeyItem>()
-            .Select(K => K.KeyID)
+            .OfType<KeyItem>()
+            .Select(k => k.KeyId)
             .ToHashSet() ?? new HashSet<string?>();
 
-        //checks if player has any lock picks
+        bool hasLockPick = playerKeys.Contains(null);
 
-        bool haslockPick = playerKeys.Contains(null);
-
+        // Locked chests the player cannot open
         var lockedChests = _context.Containers
             .OfType<Chest>()
-            .Include(c=> c.LocationRoom)
-            .Include(c=> c.LocationRoom)
-            .Include(c => c.IsLocked)
+            .Include(c => c.LocationRoom)
+            .Include(c => c.Items)
             .ToList()
             .Where(c =>
             {
-                //player has required key
-                if (c.RequiredKeyId != null && playerKeys.Contains(c.RequiredKeyId))
-                    return false;
-                //no specific key is needed and player has lock pick
-                if (c.RequiredKeyId == null && c.IsLocked && haslockPick)
-                    return false;
-                //chest is locked and player can't open it
-                return c.IsLocked;
+                if (!c.IsLocked) return false;
+                if (c.RequiredKeyId != null && playerKeys.Contains(c.RequiredKeyId)) return false;
+                if (c.RequiredKeyId == null && hasLockPick) return false;
+                return true;
             })
             .ToList();
 
+        // Locked doors the player cannot open (Door is its own DbSet)
+        var lockedDoors = _context.Doors
+            .Include(d => d.RoomA)
+            .Include(d => d.RoomB)
+            .ToList()
+            .Where(d =>
+            {
+                if (!d.IsLocked) return false;
+                if (d.RequiredKeyId != null && playerKeys.Contains(d.RequiredKeyId)) return false;
+                if (d.RequiredKeyId == null && hasLockPick) return false;
+                return true;
+            })
+            .ToList();
 
+        if (!lockedChests.Any() && !lockedDoors.Any())
+            return ServiceResult.Ok("No locked chests or doors that the player cannot open.");
 
-        //
+        if (lockedChests.Any())
+        {
+            AnsiConsole.WriteLine();
+            AnsiConsole.MarkupLine($"[yellow bold]Locked Chests[/] ({lockedChests.Count}):");
+
+            var chestTable = new Table()
+                .Border(TableBorder.Rounded)
+                .AddColumn("[yellow]Chest Description[/]")
+                .AddColumn("[yellow]Location[/]")
+                .AddColumn("[yellow]Required Key[/]")
+                .AddColumn("[yellow]Pickable[/]")
+                .AddColumn("[yellow]Contents[/]");
+
+            foreach (var chest in lockedChests)
+            {
+                var contents = chest.Items.Any() ? string.Join(", ", chest.Items.Select(i => i.Name)) : "empty";
+                chestTable.AddRow(
+                    Markup.Escape(chest.Description),
+                    Markup.Escape(chest.LocationRoom?.Name ?? "(nowhere)"),
+                    Markup.Escape(chest.RequiredKeyId ?? "(lock pick)"),
+                    chest.IsPickable ? "Yes" : "No",
+                    Markup.Escape(contents));
+            }
+
+            AnsiConsole.Write(chestTable);
+        }
+
+        if (lockedDoors.Any())
+        {
+            AnsiConsole.WriteLine();
+            AnsiConsole.MarkupLine($"[yellow bold]Locked Doors[/] ({lockedDoors.Count}):");
+
+            var doorTable = new Table()
+                .Border(TableBorder.Rounded)
+                .AddColumn("[yellow]Door[/]")
+                .AddColumn("[yellow]Connects[/]")
+                .AddColumn("[yellow]Required Key[/]")
+                .AddColumn("[yellow]Pickable[/]");
+
+            foreach (var door in lockedDoors)
+            {
+                doorTable.AddRow(
+                    Markup.Escape(door.Name),
+                    Markup.Escape($"{door.RoomA?.Name ?? "(nowhere)"} <-> {door.RoomB?.Name ?? "(nowhere)"}"),
+                    Markup.Escape(door.RequiredKeyId ?? "(lock pick)"),
+                    door.IsPickable ? "Yes" : "No");
+            }
+
+            AnsiConsole.Write(doorTable);
+        }
+
+        return ServiceResult.Ok($"Found {lockedChests.Count} locked chest(s) and {lockedDoors.Count} locked door(s) that the player cannot currently open.");
     }
-
 
 
 

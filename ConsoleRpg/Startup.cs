@@ -38,16 +38,18 @@ public static class Startup
 
         // Register DbContext with dependency injection
         var connectionString = configuration.GetConnectionString("DefaultConnection");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            // Fail fast with clear message – helps diagnose missing appsettings.json or wrong base path
+            throw new InvalidOperationException("Connection string 'DefaultConnection' not found. Ensure appsettings.json is present and the path is correct for the ConsoleRpg project.");
+        }
+
         services.AddDbContext<GameContext>(options =>
         {
             ConfigurationHelper.ConfigureDbContextOptions(options, connectionString!);
         });
 
-
         // Register services.
-        // Services and helpers use AddTransient so each game session gets a
-        // fresh instance; managers that hold UI state (OutputManager) are
-        // Singleton so one instance lives for the whole session.
         services.AddTransient<GameEngine>();
         services.AddTransient<PlayerService>();
         services.AddTransient<AdminService>();

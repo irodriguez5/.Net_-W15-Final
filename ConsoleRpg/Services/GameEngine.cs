@@ -631,6 +631,8 @@ public class GameEngine
                     // B tier
                     "Display Room Details",
                     "List All Rooms with Monsters",
+                    "Inventory Audit",//Added B tier
+                    "Locked Treasures",//Added B tier
 
                     // A tier
                     "Add Ability to Character",
@@ -652,6 +654,8 @@ public class GameEngine
             "Search Character by Name" => _adminService.SearchCharacterByName(),
             "Display Room Details" => _adminService.DisplayRoomDetails(),
             "List All Rooms with Monsters" => _adminService.ListAllRoomsWithMonsters(),
+            "Inventory Audit" => _adminService.InventoryAudit(),//Added B tier
+            "Locked Treasures" => _adminService.LockedTreasures(),//Added B tier
             "Add Ability to Character" => _adminService.AddAbilityToCharacter(),
             "Display Character Abilities" => _adminService.DisplayCharacterAbilities(),
             "Find Item Location (LINQ)" => _adminService.FindItemLocation(),

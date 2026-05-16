@@ -168,6 +168,9 @@ namespace ConsoleRpgEntities.Migrations
                         .HasMaxLength(13)
                         .HasColumnType("nvarchar(13)");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.ToTable("Containers");
@@ -311,6 +314,16 @@ namespace ConsoleRpgEntities.Migrations
                     b.HasDiscriminator().HasValue("ShoveAbility");
                 });
 
+            modelBuilder.Entity("ConsoleRpgEntities.Models.Characters.Monsters.Dragon", b =>
+                {
+                    b.HasBaseType("ConsoleRpgEntities.Models.Characters.Monsters.Monster");
+
+                    b.Property<int>("FireDamage")
+                        .HasColumnType("int");
+
+                    b.HasDiscriminator().HasValue("Dragon");
+                });
+
             modelBuilder.Entity("ConsoleRpgEntities.Models.Characters.Monsters.Goblin", b =>
                 {
                     b.HasBaseType("ConsoleRpgEntities.Models.Characters.Monsters.Monster");
@@ -344,10 +357,6 @@ namespace ConsoleRpgEntities.Migrations
             modelBuilder.Entity("ConsoleRpgEntities.Models.Containers.Chest", b =>
                 {
                     b.HasBaseType("ConsoleRpgEntities.Models.Containers.Container");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsLocked")
                         .HasColumnType("bit");
@@ -403,10 +412,6 @@ namespace ConsoleRpgEntities.Migrations
                 {
                     b.HasBaseType("ConsoleRpgEntities.Models.Containers.Container");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int?>("EastRoomId")
                         .HasColumnType("int");
 
@@ -436,12 +441,6 @@ namespace ConsoleRpgEntities.Migrations
                     b.HasIndex("SouthRoomId");
 
                     b.HasIndex("WestRoomId");
-
-                    b.ToTable("Containers", t =>
-                        {
-                            t.Property("Description")
-                                .HasColumnName("Room_Description");
-                        });
 
                     b.HasDiscriminator().HasValue("Room");
                 });
