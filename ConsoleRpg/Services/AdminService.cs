@@ -79,6 +79,9 @@ public class AdminService
         return ServiceResult.Ok($"Created character '{name}'.");
     }
 
+
+
+
     /// <summary>
     /// Lists every player in the database with basic stats.
     /// Demonstrates a simple LINQ query with OrderBy.
@@ -114,6 +117,8 @@ public class AdminService
         return ServiceResult.Ok($"Displayed {players.Count} character(s).");
     }
 
+
+
     /// <summary>
     /// Prompts for a search term and uses LINQ Contains() to find players.
     /// Demonstrates case-insensitive string matching.
@@ -145,6 +150,8 @@ public class AdminService
     /// Displays details for a specific room including the items on the
     /// floor. Uses .Include() for eager loading of the room's Items collection.
     /// </summary>
+    /// 
+
     public ServiceResult DisplayRoomDetails()
     {
         var rooms = _context.Containers
@@ -423,6 +430,9 @@ public class AdminService
         return ServiceResult.Ok($"Found {items.Count} match(es).");
     }
 
+
+
+
     /// <summary>
     /// Adds an existing ability to a character. Demonstrates many-to-many
     /// insertion by adding to the navigation collection.
@@ -460,6 +470,9 @@ public class AdminService
         return ServiceResult.Ok($"{player.Name} learned {ability.Name}.");
     }
 
+
+
+
     /// <summary>
     /// Displays a character's abilities. Demonstrates eager loading of a
     /// many-to-many navigation collection.
@@ -486,6 +499,8 @@ public class AdminService
 
         return ServiceResult.Ok($"{player.Abilities.Count} abilities displayed.");
     }
+
+
 
     /// <summary>
     /// Lists monsters grouped by type, showing count and total HP per type.
